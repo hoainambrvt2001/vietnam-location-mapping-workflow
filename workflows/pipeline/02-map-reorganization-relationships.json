@@ -1,0 +1,246 @@
+{
+  "name": "[STEP 2] Map reorganization relationships",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -64
+      ],
+      "id": "a33a6b62-b237-4b6a-9bb4-995778afb0c2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Step 1: Remove administrative prefixes (\"Thành phố\", \"Tỉnh\") from province names\nUPDATE public.tinh_thanh_pre\nSET ten_tinh_thanh = REGEXP_REPLACE(ten_tinh_thanh, '^(Thành phố|Tỉnh)\\s+', '', 'gi')\nWHERE ten_tinh_thanh ILIKE 'Thành phố%' \n    OR ten_tinh_thanh ILIKE 'Tỉnh%';\n\nCOMMIT;\n\n-- Step 2: Standardize all province names to uppercase\nUPDATE public.tinh_thanh_pre\nSET ten_tinh_thanh = UPPER(ten_tinh_thanh)\nWHERE ma_tinh_thanh IS NOT NULL;\n\nCOMMIT;\n\n-- Step 3: Translate and standardize administrative type notes from English to Vietnamese\nUPDATE public.tinh_thanh_pre\nSET ghi_chu = CASE \n    WHEN ghi_chu ILIKE '%City%' THEN 'THÀNH PHỐ'\n    WHEN ghi_chu ILIKE '%Province%' THEN 'TỈNH'\n    ELSE NULL \nEND\nWHERE ma_tinh_thanh IS NOT NULL;\n\nCOMMIT;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        528,
+        -64
+      ],
+      "id": "fd7171d3-8330-4b47-9665-9f753f8a3672",
+      "name": "Standardize tinh_thanh_pre",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.tinh_thanh_post (\n    ma_tinh_thanh,\n    ten_tinh_thanh,\n    ghi_chu\n)\nSELECT \n    ma_diachinh AS ma_tinh_thanh,\n    UPPER(ten_hanhchinh) AS ten_tinh_thanh,\n    UPPER(donvi_hanhchinh) AS ghi_chu\nFROM public.fact_administrative_profile\nWHERE source = 'gis'\n    AND cap_diachinh = 1\nORDER BY ma_diachinh;\n\nCOMMIT;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        336,
+        -64
+      ],
+      "id": "bd80a379-c458-4a5e-a313-f520328acfab",
+      "name": "Populate tinh_thanh_post",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Step 1: Update constraint to include special administrative unit type \"Đặc khu\"\nALTER TABLE public.phuong_xa_post\nDROP CONSTRAINT chk_loai_donvi_phuong_xa_post;\n\nALTER TABLE public.phuong_xa_post\nADD CONSTRAINT chk_loai_donvi_phuong_xa_post\nCHECK (\n    (loai_donvi)::text = ANY (\n        (ARRAY[\n            'Phường'::character varying, \n            'Xã'::character varying, \n            'Thị trấn'::character varying,\n            'Đặc khu'::character varying\n        ])::text[]\n    )\n);\n\n-- Step 2: Insert ward/commune data from GIS source\nINSERT INTO public.phuong_xa_post (\n    tinh_thanh_post_id,\n    ma_phuong_xa,\n    ten_phuong_xa,\n    loai_donvi\n)\nWITH DATA_RAW AS (\n    SELECT\n        B.tinh_thanh_post_id,\n        UPPER(ten_diachinh_captren) AS ten_tinh_thanh,\n        ma_diachinh AS ma_phuong_xa,\n        donvi_hanhchinh_2 AS loai_donvi,\n        ten_hanhchinh_2 AS ten_phuong_xa,\n        TRIM(regexp_split_to_table(ten_diachinh_cu, ',')) AS ten_diachinh_cu,\n        donvi_hanhchinh_truocsapnhap_2\n    FROM public.fact_administrative_profile A\n    JOIN public.tinh_thanh_post B \n        ON UPPER(ten_diachinh_captren) = B.ten_tinh_thanh\n    WHERE source = 'gis'\n        AND cap_diachinh = 2\n)\nSELECT \n    tinh_thanh_post_id,\n    ma_phuong_xa,\n    ten_phuong_xa,\n    loai_donvi\nFROM DATA_RAW\nGROUP BY tinh_thanh_post_id, ma_phuong_xa, ten_phuong_xa, loai_donvi;\n\nCOMMIT;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        912,
+        -64
+      ],
+      "id": "7b3b002d-be52-4a26-960d-c508f39bca7e",
+      "name": "Populate phuong_xa_post",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Enable unaccent extension for accent-insensitive string matching\nCREATE EXTENSION IF NOT EXISTS unaccent;\n\n-- Enable pg_trgm extension for fuzzy string matching\nCREATE EXTENSION IF NOT EXISTS pg_trgm;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        128,
+        -64
+      ],
+      "id": "3de13358-f55a-42ad-8a7d-6be5e6b5cbea",
+      "name": "Import extensions",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.map_phuong_xa (\n    phuong_xa_pre_id,\n    phuong_xa_post_id,\n    loai_sapnhap,\n    ngay_hieuluc,\n    ghi_chu\n)\nWITH DATA_PRE AS (\n    -- Prepare pre-reorganization ward/commune data with cleaned names\n    SELECT\n        d.tinh_thanh_post_id,\n        c.tinh_thanh_pre_id,\n        c.ten_tinh_thanh,\n        a.quan_huyen_pre_id,\n        a.loai_donvi,\n        a.ten_quan_huyen,\n        b.phuong_xa_pre_id,\n        b.ma_phuong_xa,\n        b.loai_donvi,\n        UPPER(TRIM(REGEXP_REPLACE(\n            b.ten_phuong_xa, \n            '^(Phường|Xã|Thị trấn)\\s+', \n            ''\n        ))) AS ten_phuong_xa,\n        UPPER(ten_phuong_xa || ' ' || ten_quan_huyen) AS ten_diachinh_cu\n    FROM public.quan_huyen_tx_thanhpho_pre a\n    JOIN public.phuong_xa_pre b \n        ON a.quan_huyen_pre_id = b.quan_huyen_pre_id\n    JOIN public.tinh_thanh_pre c \n        ON a.tinh_thanh_pre_id = c.tinh_thanh_pre_id\n    JOIN public.map_tinh_thanh d \n        ON c.tinh_thanh_pre_id = d.tinh_thanh_pre_id\n),\nDATA_POST AS (\n    -- Prepare post-reorganization ward/commune data with historical names\n    SELECT\n        B.tinh_thanh_post_id,\n        UPPER(ten_diachinh_captren) AS ten_tinh_thanh,\n        ma_diachinh AS ma_phuong_xa,\n        donvi_hanhchinh_2 AS loai_donvi,\n        UPPER(ten_hanhchinh_2) AS ten_phuong_xa,\n        UPPER(TRIM(regexp_replace(\n            regexp_split_to_table(ten_diachinh_cu, ','),\n            '\\((.*?)\\)', \n            ' \\1'\n        ))) AS ten_diachinh_cu,\n        donvi_hanhchinh_truocsapnhap_2,\n        C.phuong_xa_post_id\n    FROM public.fact_administrative_profile A\n    JOIN public.tinh_thanh_post B \n        ON UPPER(ten_diachinh_captren) = B.ten_tinh_thanh\n    JOIN public.phuong_xa_post C \n        ON B.tinh_thanh_post_id = C.tinh_thanh_post_id\n        AND UPPER(a.ten_hanhchinh_2) = UPPER(c.ten_phuong_xa)\n    WHERE source = 'gis'\n        AND cap_diachinh = 2\n)\nSELECT \n    A.phuong_xa_pre_id,\n    B.phuong_xa_post_id,\n    'check' AS loai_sapnhap,\n    TO_DATE('01 JUL 2025', 'DD MON YYYY') AS ngay_hieuluc,\n    similarity(A.ten_phuong_xa, B.ten_diachinh_cu) AS ghi_chu\nFROM DATA_PRE A\nJOIN DATA_POST B\n    ON A.tinh_thanh_post_id = B.tinh_thanh_post_id\n    AND A.ten_phuong_xa = B.ten_diachinh_cu;\n-- Note: similarity threshold commented out for manual review\n-- AND similarity(a.ten_diachinh_cu, b.ten_diachinh_cu) >= 0.85\n\nCOMMIT;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1104,
+        -64
+      ],
+      "id": "26f77ffd-d9db-4f4e-af7c-cbec29789aa2",
+      "name": "Create map_phuong_xa relationships",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.map_tinh_thanh (\n    tinh_thanh_pre_id,\n    tinh_thanh_post_id,\n    loai_sapnhap,\n    ngay_hieuluc\n)\nWITH DATA_RAW AS (\n    -- Extract current and historical province names from administrative data\n    SELECT \n        UPPER(ten_hanhchinh) AS ten_tinh_thanh,\n        UPPER(TRIM(BOTH '\"' FROM UNNEST(\n            STRING_TO_ARRAY(\n                REPLACE(REPLACE(donvi_hanhchinh_truocsapnhap, '{', ''), '}', ''), \n                ','\n            )\n        ))) AS tinh\n    FROM public.fact_administrative_profile\n    WHERE source = 'gis'\n        AND cap_diachinh = 1\n),\nDATA_MAP AS (\n    -- Determine merge type: unchanged or merged provinces\n    SELECT \n        ten_tinh_thanh,\n        CASE \n            WHEN tinh = 'KHÔNG SÁP NHẬP' THEN ten_tinh_thanh \n            ELSE tinh \n        END AS tinh,\n        CASE \n            WHEN tinh = 'KHÔNG SÁP NHẬP' THEN 'KHÔNG SÁP NHẬP' \n            ELSE 'SÁP NHẬP' \n        END AS loai_sapnhap\n    FROM DATA_RAW\n),\nDATA_TINH_THANH_PRE AS (\n    -- Handle special province name mappings\n    SELECT \n        tinh_thanh_pre_id,\n        ma_tinh_thanh,\n        CASE \n            WHEN ten_tinh_thanh = 'THỪA THIÊN HUẾ' THEN 'HUẾ'\n            WHEN ten_tinh_thanh = 'HỒ CHÍ MINH' THEN 'THÀNH PHỐ HỒ CHÍ MINH' \n            ELSE ten_tinh_thanh \n        END AS ten_tinh_thanh\n    FROM public.tinh_thanh_pre\n)\nSELECT \n    tinh_thanh_pre_id,\n    tinh_thanh_post_id,\n    loai_sapnhap,\n    TO_DATE('01 JUL 2025', 'DD MON YYYY') AS ngay_hieuluc\nFROM DATA_MAP A\nLEFT JOIN DATA_TINH_THANH_PRE B \n    ON unaccent(A.tinh) = unaccent(B.ten_tinh_thanh)\nLEFT JOIN public.tinh_thanh_post C \n    ON A.ten_tinh_thanh = C.ten_tinh_thanh;\n\nCOMMIT;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        -64
+      ],
+      "id": "04cb06e6-2a89-4e90-9ca7-ef85feb66adc",
+      "name": "Create map_tinh_thanh relationships",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  status: 201,\n  success: true,\n  message: \"Successfully retrieved 'Mapping Pre- and Post-Reorganization\",\n  timestamp: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        -64
+      ],
+      "id": "942263e3-bb0b-4b04-a0bf-467d820cde1d",
+      "name": "Return message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Import extensions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standardize tinh_thanh_pre": {
+      "main": [
+        [
+          {
+            "node": "Create map_tinh_thanh relationships",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate tinh_thanh_post": {
+      "main": [
+        [
+          {
+            "node": "Standardize tinh_thanh_pre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate phuong_xa_post": {
+      "main": [
+        [
+          {
+            "node": "Create map_phuong_xa relationships",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Import extensions": {
+      "main": [
+        [
+          {
+            "node": "Populate tinh_thanh_post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create map_phuong_xa relationships": {
+      "main": [
+        [
+          {
+            "node": "Return message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create map_tinh_thanh relationships": {
+      "main": [
+        [
+          {
+            "node": "Populate phuong_xa_post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "baa30183-f840-4259-ae17-53310c285704",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314d5d0c02d6a0357b3801731c5a2ef86e42ffa2294b62a69600acfd3cf54657"
+  },
+  "id": "tPHSfameazZJ2lCo",
+  "tags": []
+}

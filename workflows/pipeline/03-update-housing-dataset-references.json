@@ -1,0 +1,278 @@
+{
+  "name": "[STEP 3] Update Vietnam Housing Dataset References",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "33dd66c4-e5d1-482e-89d9-7cfa21b0809c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset vhd\nSET quan_huyen_pre_id = qh.quan_huyen_pre_id\nFROM quan_huyen_tx_thanhpho_pre qh\nWHERE vhd.tinh_thanh_pre_id = qh.tinh_thanh_pre_id\n  AND (\n    -- Try exact match first (case-insensitive, unaccented)\n    UPPER(unaccent(TRIM(vhd.ward))) = UPPER(unaccent(TRIM(qh.ten_quan_huyen)))\n    OR\n    -- Try without prefix (Quận, Huyện, Thành phố, etc.)\n    UPPER(unaccent(TRIM(vhd.ward))) = UPPER(unaccent(REGEXP_REPLACE(TRIM(qh.ten_quan_huyen), \n      '^(Quận|Huyện|Thành phố|Thị xã|Thị trấn)\\s+', '', 'i')))\n    OR\n    -- Try with prefix added to housing data\n    UPPER(unaccent(TRIM('Quận ' || vhd.ward))) = UPPER(unaccent(TRIM(qh.ten_quan_huyen)))\n    OR\n    UPPER(unaccent(TRIM('Huyện ' || vhd.ward))) = UPPER(unaccent(TRIM(qh.ten_quan_huyen)))\n    OR\n    UPPER(unaccent(TRIM('Thành phố ' || vhd.ward))) = UPPER(unaccent(TRIM(qh.ten_quan_huyen)))\n    OR\n    UPPER(unaccent(TRIM('Thị xã ' || vhd.ward))) = UPPER(unaccent(TRIM(qh.ten_quan_huyen)))\n  )\n  AND vhd.quan_huyen_pre_id IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        352,
+        0
+      ],
+      "id": "820eb4d0-3b7c-44f7-91f4-486db3f9f521",
+      "name": "Update District References",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset vhd\nSET phuong_xa_pre_id = px.phuong_xa_pre_id\nFROM phuong_xa_pre px\nWHERE vhd.quan_huyen_pre_id = px.quan_huyen_pre_id\n  AND (\n    -- Try exact match first (case-insensitive, unaccented)\n    UPPER(unaccent(TRIM(vhd.commune))) = UPPER(unaccent(TRIM(px.ten_phuong_xa)))\n    OR\n    -- Try without prefix (Phường, Xã, Thị trấn)\n    UPPER(unaccent(TRIM(vhd.commune))) = UPPER(unaccent(REGEXP_REPLACE(TRIM(px.ten_phuong_xa), \n      '^(Phường|Xã|Thị trấn)\\s+', '', 'i')))\n    OR\n    -- Try with prefix added to housing data\n    UPPER(unaccent(TRIM('Phường ' || vhd.commune))) = UPPER(unaccent(TRIM(px.ten_phuong_xa)))\n    OR\n    UPPER(unaccent(TRIM('Xã ' || vhd.commune))) = UPPER(unaccent(TRIM(px.ten_phuong_xa)))\n    OR\n    UPPER(unaccent(TRIM('Thị trấn ' || vhd.commune))) = UPPER(unaccent(TRIM(px.ten_phuong_xa)))\n  )\n  AND vhd.phuong_xa_pre_id IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        544,
+        0
+      ],
+      "id": "07293024-b540-41f4-b49a-acfe249aac49",
+      "name": "Update Ward/Commune References",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset vhd\nSET province_post = CASE \n    WHEN LOWER(unaccent(ttp.ten_tinh_thanh)) LIKE '%ho chi minh%' THEN \n        'Thành Phố ' || INITCAP(LOWER(REGEXP_REPLACE(ttp.ten_tinh_thanh, '^(Tp\\.|TP\\.|Thành phố|Thanh pho)\\s*', '', 'i')))\n    ELSE INITCAP(LOWER(ttp.ghi_chu)) || ' ' || INITCAP(LOWER(ttp.ten_tinh_thanh))\nEND\nFROM map_tinh_thanh mt\nJOIN tinh_thanh_post ttp ON mt.tinh_thanh_post_id = ttp.tinh_thanh_post_id\nWHERE vhd.tinh_thanh_pre_id = mt.tinh_thanh_pre_id\n  AND vhd.province_post IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        768,
+        0
+      ],
+      "id": "106214b4-350f-4c09-a8d9-72cd70883aa2",
+      "name": "Populate province_post from mapping table",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset vhd\nSET commune_post = INITCAP(LOWER(pxp.loai_donvi)) || ' ' || INITCAP(LOWER(pxp.ten_phuong_xa))  \nFROM map_phuong_xa mpx\nJOIN phuong_xa_post pxp ON mpx.phuong_xa_post_id = pxp.phuong_xa_post_id\nWHERE vhd.phuong_xa_pre_id = mpx.phuong_xa_pre_id\n  AND vhd.commune_post IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        992,
+        0
+      ],
+      "id": "6b19db57-b3d7-4414-a73c-146df7840dca",
+      "name": "Populate commune_post from mapping table",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset\nSET is_mapped = TRUE\nWHERE province_post IS NOT NULL \n  AND province_post != ''\n  AND commune_post IS NOT NULL \n  AND commune_post != '';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "507e4020-04c1-461e-b887-cfff3140ce20",
+      "name": "Populate is_mapped for statistics",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset\nSET address_post = CASE\n    -- When all three components exist\n    WHEN address_clean IS NOT NULL AND address_clean != '' \n         AND commune_post IS NOT NULL AND commune_post != ''\n         AND province_post IS NOT NULL AND province_post != ''\n    THEN \n        TRIM(address_clean) || ', ' || TRIM(commune_post) || ', ' || TRIM(province_post)\n    \n    -- When only address_clean and commune_post exist\n    WHEN address_clean IS NOT NULL AND address_clean != ''\n         AND commune_post IS NOT NULL AND commune_post != ''\n         AND (province_post IS NOT NULL OR province_post != '')\n    THEN\n        TRIM(commune_post) || ', ' || TRIM(province_post)\n      \n    -- Default: NULL if all components are empty/null\n    ELSE NULL\nEND;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "59bf57a8-7d2c-43b1-b9dc-9d4834f496da",
+      "name": "Populate address_post",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  status: 201,\n  success: true,\n  message: \"Successfully retrieved 'Update Vietnam Housing Dataset References\",\n  timestamp: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "f4a4a0e0-67f3-408f-ad4f-77ea0806266e",
+      "name": "Return message"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE vietnam_housing_dataset vhd\nSET tinh_thanh_pre_id = ttp.tinh_thanh_pre_id\nFROM tinh_thanh_pre ttp\nWHERE UPPER(unaccent(TRIM(vhd.province))) = UPPER(unaccent(TRIM(ttp.ten_tinh_thanh)))\n  AND vhd.tinh_thanh_pre_id IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        176,
+        0
+      ],
+      "id": "f1b4188f-e3c1-40e4-ba1f-5fbbe4f7d76d",
+      "name": "Update Province References",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Update Province References",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update District References": {
+      "main": [
+        [
+          {
+            "node": "Update Ward/Commune References",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Ward/Commune References": {
+      "main": [
+        [
+          {
+            "node": "Populate province_post from mapping table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate province_post from mapping table": {
+      "main": [
+        [
+          {
+            "node": "Populate commune_post from mapping table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate commune_post from mapping table": {
+      "main": [
+        [
+          {
+            "node": "Populate address_post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate is_mapped for statistics": {
+      "main": [
+        [
+          {
+            "node": "Return message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Populate address_post": {
+      "main": [
+        [
+          {
+            "node": "Populate is_mapped for statistics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Province References": {
+      "main": [
+        [
+          {
+            "node": "Update District References",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9a71c038-eae6-46c9-90ba-be9038fc4d86",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314d5d0c02d6a0357b3801731c5a2ef86e42ffa2294b62a69600acfd3cf54657"
+  },
+  "id": "tvUM6b4L3fhi42P3",
+  "tags": []
+}

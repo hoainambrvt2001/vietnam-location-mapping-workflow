@@ -1,0 +1,246 @@
+{
+  "name": "[SETUP 1] Initialize tables",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00abb0a1-e5de-42ed-ba63-c3a4446fd81c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE fact_administrative_profile (\n\t\"source\" text NULL,\n\tcap_diachinh int4 NOT NULL,\n\tdackhu_cnt int4 NULL,\n\tdan_so int4 NULL,\n\tdan_so_bq int4 NULL,\n\tdiachi_trungtam_hanhchinh text NULL,\n\tdiachi_trungtam_hanhchinh_flg bool NULL,\n\tdien_tich numeric(20, 2) NULL,\n\tdien_tich_bq int4 NULL,\n\tdonvi_hanhchinh text NULL,\n\tdonvi_hanhchinh_2 text NULL,\n\tdonvi_hanhchinh_truocsapnhap text NULL,\n\tdonvi_hanhchinh_truocsapnhap_2 text NULL,\n\tdvhc_cnt int4 NULL,\n\tgrdp numeric(20, 2) NULL,\n\tgrdp2024 numeric(20, 2) NULL,\n\thieu_luc bool NULL,\n\tkinh_do numeric(10, 6) NULL,\n\tma_biensoxe text NULL,\n\tma_buudien text NULL,\n\tma_diachinh text NULL,\n\tma_hanhchinh text NOT NULL,\n\tma_phuongxa text NULL,\n\tmien text NULL,\n\tngan_sach numeric(20, 2) NULL,\n\tngay_nhap timestamptz NULL,\n\tngay_tao timestamptz NULL,\n\tphuong_cnt int4 NULL,\n\tpii2024 numeric(20, 2) NULL,\n\trank_dan_so int4 NULL,\n\trank_dien_tich int4 NULL,\n\trank_grdp int4 NULL,\n\trank_grdp2024 int4 NULL,\n\trank_ngan_sach int4 NULL,\n\trank_pii2024 int4 NULL,\n\tsap_nhap_flag bool NULL,\n\tsoluong_cang int4 NULL,\n\tsoluong_dackhu int4 NULL,\n\tsoluong_dvhc_capxa int4 NULL,\n\tsoluong_phuong int4 NULL,\n\tsoluong_sanbay int4 NULL,\n\tsoluong_trungtam_hanhchinh int4 NULL,\n\tsoluong_xa int4 NULL,\n\tten_diachinh_captren text NULL,\n\tten_diachinh_cu text NULL,\n\tten_hanhchinh text NULL,\n\tten_hanhchinh_2 text NULL,\n\tten_hanhchinh_sausapnhap int4 NULL,\n\tten_hanhchinh_truocsapnhap text NULL,\n\tten_hanhchinh_truocsapnhap_1 text NULL,\n\tten_hanhchinh_truocsapnhap_2 text NULL,\n\tten_hienthi_truocsapnhap text NULL,\n\ttrungtam_hanhchinh text NULL,\n\tvi_do numeric(10, 6) NULL,\n\tvung text NULL,\n\txa_cnt int4 NULL,\n\tid serial4 NOT NULL,\n\tCONSTRAINT fact_administrative_profile_pkey PRIMARY KEY (id)\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        0
+      ],
+      "id": "67ef8c0b-2011-4443-bbeb-4b46a44374ef",
+      "name": "Create fact_administrative_profile table",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- CREATE TABLE public.tinh_thanh_pre;\n\nCREATE TABLE public.tinh_thanh_pre (\n\ttinh_thanh_pre_id serial4 NOT NULL,\n\tma_tinh_thanh varchar(20) NOT NULL,\n\tten_tinh_thanh varchar(100) NOT NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT tinh_thanh_pre_ma_tinh_thanh_key UNIQUE (ma_tinh_thanh),\n\tCONSTRAINT tinh_thanh_pre_pkey PRIMARY KEY (tinh_thanh_pre_id)\n);\nCREATE INDEX idx_tinh_thanh_pre_code ON public.tinh_thanh_pre USING btree (ma_tinh_thanh);\n\n-- CREATE TABLE public.tinh_thanh_post;\n\nCREATE TABLE public.tinh_thanh_post (\n\ttinh_thanh_post_id serial4 NOT NULL,\n\tma_tinh_thanh varchar(20) NOT NULL,\n\tten_tinh_thanh varchar(100) NOT NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT tinh_thanh_post_ma_tinh_thanh_key UNIQUE (ma_tinh_thanh),\n\tCONSTRAINT tinh_thanh_post_pkey PRIMARY KEY (tinh_thanh_post_id)\n);\nCREATE INDEX idx_tinh_thanh_post_code ON public.tinh_thanh_post USING btree (ma_tinh_thanh);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        416,
+        0
+      ],
+      "id": "177070bb-0b6d-4448-85d5-76edee12ecbb",
+      "name": "Create tinh_thanh tables",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE public.quan_huyen_tx_thanhpho_pre (\n\tquan_huyen_pre_id serial4 NOT NULL,\n\ttinh_thanh_pre_id int4 NOT NULL,\n\tma_quan_huyen varchar(20) NOT NULL,\n\tten_quan_huyen varchar(100) NOT NULL,\n\tloai_donvi varchar(50) NOT NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT chk_loai_donvi_quan_huyen_pre CHECK (((loai_donvi)::text = ANY ((ARRAY['Quận'::character varying, 'Huyện'::character varying, 'Thị xã'::character varying, 'Thành phố'::character varying])::text[]))),\n\tCONSTRAINT quan_huyen_tx_thanhpho_pre_ma_quan_huyen_key UNIQUE (ma_quan_huyen),\n\tCONSTRAINT quan_huyen_tx_thanhpho_pre_pkey PRIMARY KEY (quan_huyen_pre_id)\n);\nCREATE INDEX idx_quan_huyen_pre_tinh ON public.quan_huyen_tx_thanhpho_pre USING btree (tinh_thanh_pre_id);\nALTER TABLE public.quan_huyen_tx_thanhpho_pre ADD CONSTRAINT fk_qh_pre_tinh FOREIGN KEY (tinh_thanh_pre_id)",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        624,
+        0
+      ],
+      "id": "62be2f93-473f-46df-a40a-4a19d8f430c3",
+      "name": "Create quan_huyen_tx_thanhpho_pre table",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- CREATE TABLE public.phuong_xa_pre;\n\nCREATE TABLE phuong_xa_pre (\n\tphuong_xa_pre_id serial4 NOT NULL,\n\tquan_huyen_pre_id int4 NOT NULL,\n\tma_phuong_xa varchar(20) NOT NULL,\n\tten_phuong_xa varchar(100) NOT NULL,\n\tloai_donvi varchar(50) NOT NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT chk_loai_donvi_phuong_xa_pre CHECK (((loai_donvi)::text = ANY ((ARRAY['Phường'::character varying, 'Xã'::character varying, 'Thị trấn'::character varying])::text[]))),\n\tCONSTRAINT phuong_xa_pre_ma_phuong_xa_key UNIQUE (ma_phuong_xa),\n\tCONSTRAINT phuong_xa_pre_pkey PRIMARY KEY (phuong_xa_pre_id)\n);\nCREATE INDEX idx_phuong_xa_pre_qh ON public.phuong_xa_pre USING btree (quan_huyen_pre_id);\nALTER TABLE public.phuong_xa_pre ADD CONSTRAINT fk_px_pre_qh FOREIGN KEY (quan_huyen_pre_id) REFERENCES public.quan_huyen_tx_thanhpho_pre(quan_huyen_pre_id) ON DELETE RESTRICT ON UPDATE CASCADE;\n\n-- CREATE TABLE public.phuong_xa_post;\n\nCREATE TABLE phuong_xa_post (\n\tphuong_xa_post_id serial4 NOT NULL,\n\ttinh_thanh_post_id int4 NOT NULL,\n\tma_phuong_xa varchar(20) NOT NULL,\n\tten_phuong_xa varchar(100) NOT NULL,\n\tloai_donvi varchar(50) NOT NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT chk_loai_donvi_phuong_xa_post CHECK (((loai_donvi)::text = ANY (ARRAY[('Phường'::character varying)::text, ('Xã'::character varying)::text, ('Thị trấn'::character varying)::text, ('Đặc khu'::character varying)::text]))),\n\tCONSTRAINT phuong_xa_post_ma_phuong_xa_key UNIQUE (ma_phuong_xa),\n\tCONSTRAINT phuong_xa_post_pkey PRIMARY KEY (phuong_xa_post_id)\n);\nCREATE INDEX idx_phuong_xa_post_tinh ON public.phuong_xa_post USING btree (tinh_thanh_post_id);\nALTER TABLE public.phuong_xa_post ADD CONSTRAINT fk_px_post_tinh FOREIGN KEY (tinh_thanh_post_id) REFERENCES public.tinh_thanh_post(tinh_thanh_post_id) ON DELETE RESTRICT ON UPDATE CASCADE;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        832,
+        0
+      ],
+      "id": "ea546f51-0f3b-4883-acc2-5773e125a61b",
+      "name": "Create phuong_xa tables",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- CREATE TABLE public.map_tinh_thanh;\n\nCREATE TABLE map_tinh_thanh (\n\tmap_tinh_thanh_id serial4 NOT NULL,\n\ttinh_thanh_pre_id int4 NOT NULL,\n\ttinh_thanh_post_id int4 NOT NULL,\n\tloai_sapnhap varchar(50) NOT NULL,\n\tngay_hieuluc date NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT map_tinh_thanh_pkey PRIMARY KEY (map_tinh_thanh_id)\n);\nCREATE INDEX idx_map_tinh_post ON public.map_tinh_thanh USING btree (tinh_thanh_post_id);\nCREATE INDEX idx_map_tinh_pre ON public.map_tinh_thanh USING btree (tinh_thanh_pre_id);\nALTER TABLE public.map_tinh_thanh ADD CONSTRAINT fk_map_tinh_post FOREIGN KEY (tinh_thanh_post_id) REFERENCES public.tinh_thanh_post(tinh_thanh_post_id) ON DELETE RESTRICT ON UPDATE CASCADE;\nALTER TABLE public.map_tinh_thanh ADD CONSTRAINT fk_map_tinh_pre FOREIGN KEY (tinh_thanh_pre_id) REFERENCES public.tinh_thanh_pre(tinh_thanh_pre_id) ON DELETE RESTRICT ON UPDATE CASCADE;\n\n-- CREATE TABLE map_phuong_xa;\n\nCREATE TABLE map_phuong_xa (\n\tmap_phuong_xa_id serial4 NOT NULL,\n\tphuong_xa_pre_id int4 NOT NULL,\n\tphuong_xa_post_id int4 NOT NULL,\n\tloai_sapnhap varchar(50) NOT NULL,\n\tngay_hieuluc date NULL,\n\tghi_chu varchar(500) NULL,\n\tCONSTRAINT map_phuong_xa_pkey PRIMARY KEY (map_phuong_xa_id)\n);\nCREATE INDEX idx_map_px_post ON public.map_phuong_xa USING btree (phuong_xa_post_id);\nCREATE INDEX idx_map_px_pre ON public.map_phuong_xa USING btree (phuong_xa_pre_id);\nALTER TABLE public.map_phuong_xa ADD CONSTRAINT fk_map_px_post FOREIGN KEY (phuong_xa_post_id) REFERENCES public.phuong_xa_post(phuong_xa_post_id) ON DELETE RESTRICT ON UPDATE CASCADE;\nALTER TABLE public.map_phuong_xa ADD CONSTRAINT fk_map_px_pre FOREIGN KEY (phuong_xa_pre_id) REFERENCES public.phuong_xa_pre(phuong_xa_pre_id) ON DELETE RESTRICT ON UPDATE CASCADE;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "f4dfe867-5cc7-4de9-9a83-02dfb6be237b",
+      "name": "Create map tables",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- CREATE TABLE public.vietnam_housing_dataset;\n\nCREATE TABLE public.vietnam_housing_dataset (\n\tid serial4 NOT NULL,\n\taddress text NULL,\n\tarea numeric(10, 2) NULL,\n\tfrontage numeric(10, 2) NULL,\n\taccess_road numeric(10, 2) NULL,\n\thouse_direction varchar(50) NULL,\n\tbalcony_direction varchar(50) NULL,\n\tfloors numeric(3, 1) NULL,\n\tbedrooms int4 NULL,\n\tbathrooms int4 NULL,\n\tlegal_status varchar(50) NULL,\n\tfurniture_state varchar(50) NULL,\n\tprice numeric(12, 2) NULL,\n\taddress_clean text NULL,\n\tcommune text NULL,\n\tward text NULL,\n\tprovince text NULL,\n\tcreated_at timestamp DEFAULT CURRENT_TIMESTAMP NULL,\n\tprovince_post text NULL,\n\tcommune_post text NULL,\n\taddress_post text NULL,\n\tphuong_xa_pre_id int4 NULL,\n\tquan_huyen_pre_id int4 NULL,\n\ttinh_thanh_pre_id int4 NULL,\n\tis_mapped bool DEFAULT false NULL,\n\tCONSTRAINT vietnam_housing_dataset_pkey PRIMARY KEY (id)\n);\nCREATE INDEX idx_commune ON public.vietnam_housing_dataset USING btree (commune);\nCREATE INDEX idx_housing_tinh_thanh ON public.vietnam_housing_dataset USING btree (tinh_thanh_pre_id);\nCREATE INDEX idx_province ON public.vietnam_housing_dataset USING btree (province);\nCREATE INDEX idx_province_ward ON public.vietnam_housing_dataset USING btree (province, ward);\nCREATE INDEX idx_province_ward_commune ON public.vietnam_housing_dataset USING btree (province, ward, commune);\nCREATE INDEX idx_ward ON public.vietnam_housing_dataset USING btree (ward);\n\n\n-- public.vietnam_housing_dataset foreign keys\n\nALTER TABLE public.vietnam_housing_dataset ADD CONSTRAINT fk_housing_phuong_xa FOREIGN KEY (phuong_xa_pre_id) REFERENCES public.phuong_xa_pre(phuong_xa_pre_id) ON DELETE SET NULL ON UPDATE CASCADE;\nALTER TABLE public.vietnam_housing_dataset ADD CONSTRAINT fk_housing_quan_huyen FOREIGN KEY (quan_huyen_pre_id) REFERENCES public.quan_huyen_tx_thanhpho_pre(quan_huyen_pre_id) ON DELETE SET NULL ON UPDATE CASCADE;\nALTER TABLE public.vietnam_housing_dataset ADD CONSTRAINT fk_housing_tinh_thanh FOREIGN KEY (tinh_thanh_pre_id) REFERENCES public.tinh_thanh_pre(tinh_thanh_pre_id) ON DELETE SET NULL ON UPDATE CASCADE;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "829b4ec4-07e9-471b-8e24-4bb8119f756b",
+      "name": "Create vietnam_housing_dataset table",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  status: 201,\n  success: true,\n  message: \"Successfully created database tables\",\n  timestamp: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        0
+      ],
+      "id": "e2db6431-1443-4696-b9a3-8b66a0bae6dc",
+      "name": "Return message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Create fact_administrative_profile table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create fact_administrative_profile table": {
+      "main": [
+        [
+          {
+            "node": "Create tinh_thanh tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create tinh_thanh tables": {
+      "main": [
+        [
+          {
+            "node": "Create quan_huyen_tx_thanhpho_pre table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create quan_huyen_tx_thanhpho_pre table": {
+      "main": [
+        [
+          {
+            "node": "Create phuong_xa tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create phuong_xa tables": {
+      "main": [
+        [
+          {
+            "node": "Create map tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create map tables": {
+      "main": [
+        [
+          {
+            "node": "Create vietnam_housing_dataset table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create vietnam_housing_dataset table": {
+      "main": [
+        [
+          {
+            "node": "Return message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9570e856-dc90-4ea7-9af4-ecf882f1564b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314d5d0c02d6a0357b3801731c5a2ef86e42ffa2294b62a69600acfd3cf54657"
+  },
+  "id": "d0ZIKLeNNtDIgTzj",
+  "tags": []
+}

@@ -1,0 +1,722 @@
+{
+  "name": "Crawl GIS Data",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        -32
+      ],
+      "id": "863d69b0-1a83-46c0-973a-d47ca0a9ea7a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gis.vn/api/diachinh/Diachinhsapnhap_banquyen_GetDMDiachinh_Tatca",
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -976,
+        -32
+      ],
+      "id": "749341df-e17e-4d84-8211-fbcf6a677401",
+      "name": "GIS"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $json.result"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        -32
+      ],
+      "id": "92c5aeeb-9f24-49f1-becb-d4e110099e48",
+      "name": "Transform GIS data"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "fact_administrative_profile",
+          "mode": "list",
+          "cachedResultName": "fact_administrative_profile"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "diachi_trungtam_hanhchinh_flg": false,
+            "hieu_luc": "={{ $json.HIEU_LUC }}",
+            "sap_nhap_flag": false,
+            "dan_so_bq": "={{ $json.BQ_DAN_SO }}",
+            "dien_tich_bq": "={{ $json.BQ_DIEN_TICH }}",
+            "cap_diachinh": "={{ $json.CAP_DIACHINH }}",
+            "dan_so": "={{ $json.DAN_SO }}",
+            "dien_tich": "={{ $json.DIEN_TICH }}",
+            "kinh_do": "={{ $json.LAT_TRUNGDIEM }}",
+            "donvi_hanhchinh": "={{ $json.CAP_DIACHINH === 1 ? $json.LOAI : null }}",
+            "donvi_hanhchinh_2": "={{ $json.CAP_DIACHINH === 2 ? $json.LOAI : null }}",
+            "vi_do": "={{ $json.LONG_TRUNGDIEM }}",
+            "ma_biensoxe": "={{ $json.MA_BIENSOXE }}",
+            "ma_buudien": "={{ $json.MA_BUUDIEN }}",
+            "ma_diachinh": "={{ $json.MA_DIACHINH }}",
+            "ngay_nhap": "={{ $json.NGAY_NHAP }}",
+            "ngay_tao": "={{ $json.NGAY_TAO }}",
+            "soluong_dvhc_capxa": "={{ $json.SOLUONG_DVHC_CAPXA }}",
+            "soluong_xa": "={{ $json.SOLUONG_XA }}",
+            "ten_hanhchinh": "={{ $json.CAP_DIACHINH === 1 ? $json.TEN_DIACHINH : null }}",
+            "ten_hanhchinh_2": "={{ $json.CAP_DIACHINH === 2 ? $json.TEN_DIACHINH : null }}",
+            "ten_diachinh_captren": "={{ $json.TEN_DIACHINH_CAPTREN }}",
+            "ten_diachinh_cu": "={{ $json.TEN_DIACHINH_CU }}",
+            "trungtam_hanhchinh": "={{ $json.TEN_TRUNGTAM_HANHCHINH }}",
+            "donvi_hanhchinh_truocsapnhap": "={{ $json.BQ_TRUOC_SAPNHAP ? null : $json.TRUOC_SAPNHAP.split(/\\s*,\\s*/).map(s => s.trim()).filter(Boolean) }}",
+            "donvi_hanhchinh_truocsapnhap_2": "={{ $json.BQ_TRUOC_SAPNHAP ? $json.TRUOC_SAPNHAP.split(/\\s*,\\s*/).map(s => s.trim()).filter(Boolean) : null }}",
+            "ma_hanhchinh": "0",
+            "vung": "={{ $json.VUNG }}",
+            "source": "gis",
+            "dackhu_cnt": 0,
+            "dvhc_cnt": 0,
+            "grdp": 0,
+            "grdp2024": 0,
+            "ngan_sach": 0,
+            "phuong_cnt": 0,
+            "pii2024": 0,
+            "rank_dan_so": 0,
+            "rank_dien_tich": 0,
+            "rank_grdp": 0,
+            "rank_grdp2024": 0,
+            "rank_ngan_sach": 0,
+            "rank_pii2024": 0,
+            "soluong_cang": 0,
+            "soluong_dackhu": 0,
+            "soluong_phuong": 0,
+            "soluong_sanbay": 0,
+            "soluong_trungtam_hanhchinh": 0,
+            "ten_hanhchinh_sausapnhap": 0,
+            "xa_cnt": 0
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cap_diachinh",
+              "displayName": "cap_diachinh",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dackhu_cnt",
+              "displayName": "dackhu_cnt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dan_so",
+              "displayName": "dan_so",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dan_so_bq",
+              "displayName": "dan_so_bq",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "diachi_trungtam_hanhchinh",
+              "displayName": "diachi_trungtam_hanhchinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "diachi_trungtam_hanhchinh_flg",
+              "displayName": "diachi_trungtam_hanhchinh_flg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dien_tich",
+              "displayName": "dien_tich",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dien_tich_bq",
+              "displayName": "dien_tich_bq",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donvi_hanhchinh",
+              "displayName": "donvi_hanhchinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donvi_hanhchinh_2",
+              "displayName": "donvi_hanhchinh_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donvi_hanhchinh_truocsapnhap",
+              "displayName": "donvi_hanhchinh_truocsapnhap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donvi_hanhchinh_truocsapnhap_2",
+              "displayName": "donvi_hanhchinh_truocsapnhap_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dvhc_cnt",
+              "displayName": "dvhc_cnt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "grdp",
+              "displayName": "grdp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "grdp2024",
+              "displayName": "grdp2024",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hieu_luc",
+              "displayName": "hieu_luc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kinh_do",
+              "displayName": "kinh_do",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ma_biensoxe",
+              "displayName": "ma_biensoxe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ma_buudien",
+              "displayName": "ma_buudien",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ma_diachinh",
+              "displayName": "ma_diachinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ma_hanhchinh",
+              "displayName": "ma_hanhchinh",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ma_phuongxa",
+              "displayName": "ma_phuongxa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mien",
+              "displayName": "mien",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ngan_sach",
+              "displayName": "ngan_sach",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ngay_nhap",
+              "displayName": "ngay_nhap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ngay_tao",
+              "displayName": "ngay_tao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phuong_cnt",
+              "displayName": "phuong_cnt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pii2024",
+              "displayName": "pii2024",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_dan_so",
+              "displayName": "rank_dan_so",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_dien_tich",
+              "displayName": "rank_dien_tich",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_grdp",
+              "displayName": "rank_grdp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_grdp2024",
+              "displayName": "rank_grdp2024",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_ngan_sach",
+              "displayName": "rank_ngan_sach",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank_pii2024",
+              "displayName": "rank_pii2024",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sap_nhap_flag",
+              "displayName": "sap_nhap_flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_cang",
+              "displayName": "soluong_cang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_dackhu",
+              "displayName": "soluong_dackhu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_dvhc_capxa",
+              "displayName": "soluong_dvhc_capxa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_phuong",
+              "displayName": "soluong_phuong",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_sanbay",
+              "displayName": "soluong_sanbay",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_trungtam_hanhchinh",
+              "displayName": "soluong_trungtam_hanhchinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "soluong_xa",
+              "displayName": "soluong_xa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_diachinh_captren",
+              "displayName": "ten_diachinh_captren",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_diachinh_cu",
+              "displayName": "ten_diachinh_cu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh",
+              "displayName": "ten_hanhchinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh_2",
+              "displayName": "ten_hanhchinh_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh_sausapnhap",
+              "displayName": "ten_hanhchinh_sausapnhap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh_truocsapnhap",
+              "displayName": "ten_hanhchinh_truocsapnhap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh_truocsapnhap_1",
+              "displayName": "ten_hanhchinh_truocsapnhap_1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hanhchinh_truocsapnhap_2",
+              "displayName": "ten_hanhchinh_truocsapnhap_2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ten_hienthi_truocsapnhap",
+              "displayName": "ten_hienthi_truocsapnhap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trungtam_hanhchinh",
+              "displayName": "trungtam_hanhchinh",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vi_do",
+              "displayName": "vi_do",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vung",
+              "displayName": "vung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "xa_cnt",
+              "displayName": "xa_cnt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -560,
+        -32
+      ],
+      "id": "e2e08d98-0e69-4f4b-8eb7-d32fda4c92d4",
+      "name": "Insert GIS data",
+      "credentials": {
+        "postgres": {
+          "id": "s9XxWEeGmPwEMTXk",
+          "name": "PostgresDB DigitalOcean"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  status: 201,\n  success: true,\n  message: \"Successfully retrieved 'GIS' data.\",\n  timestamp: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        -32
+      ],
+      "id": "708b5b8f-bb7f-4672-9719-d5fa1f4ae56a",
+      "name": "Return message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "GIS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GIS": {
+      "main": [
+        [
+          {
+            "node": "Transform GIS data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform GIS data": {
+      "main": [
+        [
+          {
+            "node": "Insert GIS data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert GIS data": {
+      "main": [
+        [
+          {
+            "node": "Return message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9a5c2e3e-278f-47d8-abe5-026a1b3449a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314d5d0c02d6a0357b3801731c5a2ef86e42ffa2294b62a69600acfd3cf54657"
+  },
+  "id": "z7KJegn5tTOzhMYG",
+  "tags": []
+}

@@ -1,0 +1,158 @@
+{
+  "name": "[STEP 1] Collect multi-source data",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "db3e0cfa-0a87-4a6e-8929-585e503bcc91",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  status: 201,\n  success: true,\n  message: \"Successfully retrieved 'Collect multi-source data'\",\n  timestamp: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "01e41329-1c19-493f-8ee1-e75a7117aacd",
+      "name": "Return message"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "DgNXOymrqrzhuDLv",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/DgNXOymrqrzhuDLv",
+          "cachedResultName": "Crawl VnExpress Data"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b4f41565-df42-4bee-a9cd-caa360009636",
+      "name": "Call 'Crawl VnExpress Data'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "WK9MX2UXxfbeujqb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/WK9MX2UXxfbeujqb",
+          "cachedResultName": "Crawl Sapnhap.bando.com.vn Data"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9cc45534-b86d-43cb-88c2-38dba90cc07c",
+      "name": "Call 'Crawl Sapnhap.bando.com.vn Data'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "z7KJegn5tTOzhMYG",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/z7KJegn5tTOzhMYG",
+          "cachedResultName": "Crawl GIS Data"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        0
+      ],
+      "id": "6d904465-f847-41f1-a33c-e4e5db343182",
+      "name": "Call 'Crawl GIS Data'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Call 'Crawl VnExpress Data'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Crawl VnExpress Data'": {
+      "main": [
+        [
+          {
+            "node": "Call 'Crawl Sapnhap.bando.com.vn Data'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Crawl Sapnhap.bando.com.vn Data'": {
+      "main": [
+        [
+          {
+            "node": "Call 'Crawl GIS Data'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Crawl GIS Data'": {
+      "main": [
+        [
+          {
+            "node": "Return message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c186b194-f54c-4cbc-82aa-286038be8be7",
+  "meta": {
+    "instanceId": "314d5d0c02d6a0357b3801731c5a2ef86e42ffa2294b62a69600acfd3cf54657"
+  },
+  "id": "q1lIo9LAu0WtMBiY",
+  "tags": []
+}
